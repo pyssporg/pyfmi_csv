@@ -57,8 +57,9 @@ def _build_shared_model_description_xml(
 ) -> str:
     """Render the document through the shared ``pyfmi_interfaces`` emitter.
 
-    The shared API fixes ``modelName`` and ``modelIdentifier`` to the component
-    name, so the component is named after the CSV model's sanitized identifier.
+    ``modelName`` and ``guid`` come from the ``ExportIdentity``, so the CSV
+    model's name and deterministic guid are preserved. ``modelIdentifier`` is
+    the component name, the CSV model's sanitized identifier.
     """
 
     variables = [
@@ -100,12 +101,10 @@ def _build_shared_model_description_xml(
         attributes=(),
     )
     reduction = emitter.Reduction(
-        components=(component,),
-        identity=emitter.ExportIdentity(system=model.model_name, direct=True),
+        component=component,
+        identity=emitter.ExportIdentity(model_name=model.model_name, guid=model.guid),
         package="",
         experiment=None,
-        root=None,
-        attributes=(),
     )
 
     with TemporaryDirectory(prefix="pyfmi_csv_fmi_") as temporary_root:

@@ -114,4 +114,6 @@ def test_shared_emitter_matches_the_bundled_interface_contract(tmp_path) -> None
     )
 
     assert _interface_contract(shared) == _interface_contract(bundled)
+    assert f'modelName="{model.model_name}"' in shared
+    assert f'guid="{model.guid}"' in shared
     assert model.model_identifier == "Demo_Model"

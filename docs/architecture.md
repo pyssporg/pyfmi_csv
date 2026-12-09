@@ -78,8 +78,8 @@ adds `pyfmi_interfaces`, which owns FMI `modelDescription.xml` generation for
 the wider family. `model_description.py` imports it lazily and maps the
 existing `CsvModelDescription` onto a `Reduction`; when the extra is absent the
 bundled writer runs instead and warns with the exact install command. All
-variable names, value references, causality, variability, ordering, and the
-`modelIdentifier` are identical on both paths. The shared emitter currently
-fixes `modelName` to the same component name as `modelIdentifier`, derives its
-own GUID, and omits the `canHandleVariableCommunicationStepSize` capability, so
-those authoring attributes differ when the extra is installed.
+variable names, value references, causality, variability, ordering,
+`modelName`, `guid`, and `modelIdentifier` are identical on both paths. The
+shared emitter stamps `generationTool`/`generationDateAndTime` and omits the
+`canHandleVariableCommunicationStepSize` capability, so those authoring
+attributes differ when the extra is installed.

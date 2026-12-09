@@ -20,11 +20,14 @@ to the bundled writer when it is not.
 - **Zero-dependency fallback:** a missing `pyfmi_interfaces` import warns with
   `pip install pyfmi-csv[fmi]` and uses the bundled writer, so packaging never
   requires the extra.
-- **Known shared-emitter gaps:** `pyfmi_interfaces` fixes `modelName` to the
-  component name (the sanitized `modelIdentifier`), derives its own uuid5 GUID,
-  stamps `generationTool`/`generationDateAndTime`, emits `InitialUnknowns`, and
-  omits `canHandleVariableCommunicationStepSize`. Those authoring attributes
-  differ only on the shared path; the interface contract does not.
+- **Shared identity:** the writer passes the CSV model name and deterministic
+  guid through `ExportIdentity`, and the sanitized `model_identifier` as the
+  component name, so `modelName`, `guid`, and `modelIdentifier` match the
+  bundled writer.
+- **Known shared-emitter gaps:** `pyfmi_interfaces` stamps
+  `generationTool`/`generationDateAndTime`, emits `InitialUnknowns`, and omits
+  `canHandleVariableCommunicationStepSize`. Those authoring attributes differ
+  only on the shared path; the interface contract does not.
 - **Evidence:** `tests/unit/test_model_description.py` checks the fallback and
   compares the shared and bundled interface contracts; the FMPy end-to-end
   tests pass on either path.
