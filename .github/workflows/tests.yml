@@ -40,6 +40,9 @@ jobs:
         # The editable install needs the native runtime built above.
         run: |
           python -m pip install --upgrade pip
+          # setup.py imports packaging.py, which imports pyfmi_interfaces; the
+          # sibling wheel must be present before metadata generation runs.
+          python -m pip install "https://github.com/pyssporg/pyfmi_interfaces/releases/download/v0.7.0/pyfmi_interfaces-0.7.0-py3-none-any.whl"
           python -m pip install -e ".[dev]"
 
       - name: Lint

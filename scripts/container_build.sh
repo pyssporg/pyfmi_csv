@@ -28,6 +28,9 @@ exec podman run \
       pip_args+=(--trusted-host pypi.org --trusted-host files.pythonhosted.org)
     fi
     python -m pip install "${pip_args[@]}" --upgrade pip setuptools wheel build
+    # setup.py imports packaging.py, which imports pyfmi_interfaces; the
+    # sibling wheel must be present before metadata generation runs.
+    python -m pip install "${pip_args[@]}" "https://github.com/pyssporg/pyfmi_interfaces/releases/download/v0.7.0/pyfmi_interfaces-0.7.0-py3-none-any.whl"
     python -m pip install "${pip_args[@]}" --no-build-isolation -e ".[dev]"
     cmake -S . -B build -G Ninja
     cmake --build build
