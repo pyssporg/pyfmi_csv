@@ -12,4 +12,4 @@ status: current
 - `src/pyfmi_csv/` — Python package
 - `src/runtime/` — Native FMI runtime
 - `containers/` — Container build
-- `INFO-004` [modelDescription emission](modeldescription-emission.md) — the XML writer uses the optional `pyfmi_interfaces` extra and keeps a bundled zero-dependency fallback.
+- `INFO-004` [modelDescription emission](modeldescription-emission.md) — the XML writer uses the required `pyfmi_interfaces` dependency.

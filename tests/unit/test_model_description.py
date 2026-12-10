@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import pytest
-
 from pyfmi_csv.csv_model import load_csv_model
 from pyfmi_csv.model_description import build_model_description_xml
 
@@ -81,26 +79,7 @@ def _interface_contract(xml_text: str) -> tuple[object, ...]:
     )
 
 
-def test_build_falls_back_to_bundled_writer_without_the_extra(tmp_path, monkeypatch) -> None:
-    from pyfmi_csv import model_description
-
-    csv_path = tmp_path / "signals.csv"
-    csv_path.write_text("time,temperature,count:Integer\n0,1,2\n", encoding="utf-8")
-    model = load_csv_model(csv_path, "DemoModel")
-
-    monkeypatch.setattr(model_description, "_shared_emitter", lambda: None)
-    with pytest.warns(RuntimeWarning, match=r"pyfmi-csv\[fmi\]"):
-        xml = model_description.build_model_description_xml(model)
-
-    assert xml == model_description._build_bundled_model_description_xml(
-        model, model.packaged_csv_path
-    )
-
-
-def test_shared_emitter_matches_the_bundled_interface_contract(tmp_path) -> None:
-    from pyfmi_csv import model_description
-
-    pytest.importorskip("pyfmi_interfaces")
+def test_shared_emitter_preserves_the_interface_contract(tmp_path) -> None:
     csv_path = tmp_path / "signals.csv"
     csv_path.write_text(
         "time,temperature,count:Integer,enabled:Boolean,mode:String\n0,1.0,2,true,auto\n",
@@ -108,12 +87,17 @@ def test_shared_emitter_matches_the_bundled_interface_contract(tmp_path) -> None
     )
     model = load_csv_model(csv_path, "Demo Model")
 
-    shared = model_description.build_model_description_xml(model)
-    bundled = model_description._build_bundled_model_description_xml(
-        model, model.packaged_csv_path
-    )
+    xml = build_model_description_xml(model)
+    model_identifier, variables, output_indexes = _interface_contract(xml)
 
-    assert _interface_contract(shared) == _interface_contract(bundled)
-    assert f'modelName="{model.model_name}"' in shared
-    assert f'guid="{model.guid}"' in shared
-    assert model.model_identifier == "Demo_Model"
+    assert model_identifier == "Demo_Model"
+    assert variables == (
+        ("csv_path", "0", "parameter", "fixed", "String", "data/signals.csv"),
+        ("temperature", "1", "output", "continuous", "Real", None),
+        ("count", "2", "output", "discrete", "Integer", None),
+        ("enabled", "3", "output", "discrete", "Boolean", None),
+        ("mode", "4", "output", "discrete", "String", None),
+    )
+    assert output_indexes == ("2", "3", "4", "5")
+    assert f'modelName="{model.model_name}"' in xml
+    assert f'guid="{model.guid}"' in xml

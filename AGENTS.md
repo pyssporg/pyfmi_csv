@@ -44,12 +44,12 @@ and zips the `.fmu`. It does not parse SysML and emits no SysML artifacts.
 
 ## Hard constraints
 
-- **Zero-dependency core.** The Python package installs and packages FMUs with
-  no third-party runtime dependency. `pyfmi_interfaces` is an optional `[fmi]`
-  extra, imported lazily; without it the bundled XML writer keeps working.
+- **Required shared emitter.** `pyfmi_interfaces` is a runtime dependency.
+  `model_description.py` imports it directly and it owns `modelDescription.xml`
+  generation.
 - **One model description per build.** `CsvModelDescription` is the only input
   of the XML writer, and variable order, names, value references, causality,
-  variability, and `modelIdentifier` are preserved whichever writer is used.
+  variability, and `modelIdentifier` are preserved.
 - **The generated artifact is the unit under test.** Assertions run against
   the emitted XML or the packed `.fmu`, not an intermediate string.
 - **Deterministic output.** The GUID is the stable uuid5 of the model name, and
@@ -64,7 +64,6 @@ and zips the `.fmu`. It does not parse SysML and emits no SysML artifacts.
 - Keep changes direct and explicit. Minimize duplication without hiding the
   data flow behind abstractions.
 - Keep error messages naming the input, its owner, and the path involved.
-- Preserve the zero-dependency path whenever an optional integration is added.
 - Treat interfaces as pre-1.0: clarity outranks compatibility shims.
 
 ## Conventions

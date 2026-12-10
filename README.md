@@ -30,6 +30,8 @@ Supported output types today:
 ## Requirements
 
 - Python 3.11 or newer.
+- `pyfmi_interfaces`, installed automatically as a runtime dependency; it owns
+  `modelDescription.xml` generation.
 - For a source build: Git with submodules, CMake 3.21 or newer, and a C++17
   compiler. The published wheel has no build toolchain requirement.
 
@@ -82,19 +84,6 @@ pyfmi-csv inspect-csv \
   --input-csv samples/signals.csv \
   --model-name CsvSignals
 ```
-
-## Optional Shared FMI Emitter
-
-The package installs with no third-party runtime dependency. Install the `fmi`
-extra to emit `modelDescription.xml` through the shared `pyfmi_interfaces`
-emitter:
-
-```bash
-python -m pip install "pyfmi_csv[fmi]"
-```
-
-Without the extra, packaging keeps working through the bundled writer and warns
-with this same install command.
 
 ## Build From Source
 
