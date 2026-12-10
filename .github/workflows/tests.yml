@@ -39,11 +39,12 @@ jobs:
       - name: Install
         # The editable install needs the native runtime built above.
         run: |
-          python -m pip install --upgrade pip
+          python -m pip install --upgrade pip setuptools wheel
           # setup.py imports packaging.py, which imports pyfmi_interfaces; the
-          # sibling wheel must be present before metadata generation runs.
+          # sibling wheel must be present in the same environment, so the build
+          # runs without isolation (the isolated env cannot see it).
           python -m pip install "https://github.com/pyssporg/pyfmi_interfaces/releases/download/v0.7.0/pyfmi_interfaces-0.7.0-py3-none-any.whl"
-          python -m pip install -e ".[dev]"
+          python -m pip install --no-build-isolation -e ".[dev]"
 
       - name: Lint
         run: ruff check src tests

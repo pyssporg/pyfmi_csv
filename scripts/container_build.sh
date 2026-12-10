@@ -31,10 +31,11 @@ exec podman run \
     # setup.py imports packaging.py, which imports pyfmi_interfaces; the
     # sibling wheel must be present before metadata generation runs.
     python -m pip install "${pip_args[@]}" "https://github.com/pyssporg/pyfmi_interfaces/releases/download/v0.7.0/pyfmi_interfaces-0.7.0-py3-none-any.whl"
-    python -m pip install "${pip_args[@]}" --no-build-isolation -e ".[dev]"
+    # setup.py refuses to build without build/runtime/, so build it first.
     cmake -S . -B build -G Ninja
     cmake --build build
     ctest --test-dir build --output-on-failure
+    python -m pip install "${pip_args[@]}" --no-build-isolation -e ".[dev]"
     python -m pytest tests
     python -m build --wheel --sdist
   '
