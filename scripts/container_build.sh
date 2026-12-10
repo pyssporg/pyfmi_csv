@@ -37,5 +37,5 @@ exec podman run \
     ctest --test-dir build --output-on-failure
     python -m pip install "${pip_args[@]}" --no-build-isolation -e ".[dev]"
     python -m pytest tests
-    python -m build --wheel --sdist
+    python -m build --no-isolation --wheel --sdist
   '
